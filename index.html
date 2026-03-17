@@ -68,15 +68,9 @@ display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrin
 .demo-toast-title{font-size:15px;font-weight:700;color:var(--text-bright);}
 .demo-toast-body{font-size:13px;color:var(--muted2);line-height:1.6;}
 .demo-toast-body strong{color:var(--text);font-weight:600;}
-.demo-toast-progress{margin-top:14px;height:3px;border-radius:2px;background:var(--border);overflow:hidden;}
-.demo-toast-progress-bar{height:100%;background:var(--gradient);border-radius:2px;
-animation:toast-progress 8s linear forwards;}
-.demo-toast-tip{margin-top:12px;display:flex;align-items:center;gap:8px;padding:10px 14px;
-background:rgba(99,102,241,0.08);border-radius:8px;font-size:12px;color:var(--accent2);}
 .demo-toast-close{position:absolute;top:12px;right:14px;background:none;border:none;
 color:var(--muted);font-size:18px;cursor:pointer;padding:4px;line-height:1;transition:color 0.2s;}
 .demo-toast-close:hover{color:var(--text-bright);}
-@keyframes toast-progress{from{width:100%;}to{width:0%;}}
 
 .tldr{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:32px;
 margin:60px auto 0;max-width:900px;box-shadow:0 8px 32px rgba(0,0,0,0.2);}
@@ -1206,17 +1200,11 @@ border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;transition
 <div class="demo-toast" id="demoToast">
   <button class="demo-toast-close" onclick="closeDemoToast()">&times;</button>
   <div class="demo-toast-header">
-    <div class="demo-toast-icon">🚀</div>
-    <div class="demo-toast-title">Demo is waking up...</div>
+    <div class="demo-toast-icon">☕</div>
+    <div class="demo-toast-title">Heads up — cold start ahead</div>
   </div>
   <div class="demo-toast-body">
-    The app is hosted on a <strong>free tier</strong> and may take up to <strong>~1–2 minutes</strong> to cold start.
-    It's already loading in a new tab!
-  </div>
-  <div class="demo-toast-progress"><div class="demo-toast-progress-bar"></div></div>
-  <div class="demo-toast-tip">
-    <span>💡</span>
-    <span>While you wait — scroll down to explore features & architecture</span>
+    The demo is hosted on a <strong>free tier</strong> and may take <strong>~1–2 min</strong> to wake up on first visit.
   </div>
 </div>
 
@@ -1230,22 +1218,30 @@ window.addEventListener('scroll', function() {
   }
 });
 
-let toastTimer;
+var toast = document.getElementById('demoToast');
+var toastTimer;
 function showDemoToast() {
-  const toast = document.getElementById('demoToast');
   toast.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(closeDemoToast, 8000);
 }
 function closeDemoToast() {
-  document.getElementById('demoToast').classList.remove('show');
+  toast.classList.remove('show');
   clearTimeout(toastTimer);
 }
 
 document.querySelectorAll('a[href="https://test-coordinator.onrender.com/"]').forEach(function(link) {
-  link.addEventListener('click', function() {
-    setTimeout(showDemoToast, 300);
+  link.addEventListener('mouseenter', function() {
+    clearTimeout(toastTimer);
+    showDemoToast();
   });
+  link.addEventListener('mouseleave', function() {
+    toastTimer = setTimeout(closeDemoToast, 400);
+  });
+  link.addEventListener('touchstart', function() {
+    showDemoToast();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(closeDemoToast, 4000);
+  }, {passive: true});
 });
 </script>
 
